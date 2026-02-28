@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ProxyShare VPN</string>
+    <string name="channel_name">Proxy Service</string>
+    <string name="channel_description">Shows proxy server status</string>
+    <string name="notification_title">ProxyShare VPN Running</string>
+    <string name="notification_text">SOCKS5 :1080 | HTTP :8080</string>
+    <string name="start_proxy">Start Proxy</string>
+    <string name="stop_proxy">Stop Proxy</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="status_running">Running</string>
+    <string name="hotspot_gateway">Hotspot Gateway</string>
+    <string name="proxy_addresses">Proxy Addresses</string>
+    <string name="upstream_config">Upstream SOCKS5 Config</string>
+    <string name="auth_settings">Authentication</string>
+    <string name="enable_auth">Enable Basic Auth</string>
+    <string name="upstream_host">Host</string>
+    <string name="upstream_port">Port</string>
+    <string name="upstream_user">Username</string>
+    <string name="upstream_pass">Password</string>
+    <string name="auth_user">Auth Username</string>
+    <string name="auth_pass">Auth Password</string>
+    <string name="socks5_address">SOCKS5: %1$s:1080</string>
+    <string name="http_address">HTTP: %1$s:8080</string>
+    <string name="detecting">Detecting…</string>
+    <string name="not_available">N/A</string>
+    <string name="save">Save</string>
+</resources>
