@@ -17,6 +17,157 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Translate UI to Chinese
+        run: |
+          python3 - <<'PYEOF'
+          import pathlib, sys
+          R = pathlib.Path("app/src/main")
+          J = R / "java/com/proxyshare/vpn"
+
+          STRINGS_XML = """<?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="app_name">ProxyShare VPN</string>
+              <string name="channel_name">代理服务</string>
+              <string name="channel_description">显示代理服务器状态</string>
+              <string name="notification_title">ProxyShare VPN 运行中</string>
+              <string name="notification_text">SOCKS5 :1080 | HTTP :8080</string>
+              <string name="start_proxy">启动代理</string>
+              <string name="stop_proxy">停止代理</string>
+              <string name="status_stopped">已停止</string>
+              <string name="status_running">运行中</string>
+              <string name="hotspot_gateway">热点网关</string>
+              <string name="proxy_addresses">代理地址</string>
+              <string name="upstream_config">上游 SOCKS5 设置</string>
+              <string name="auth_settings">认证</string>
+              <string name="enable_auth">启用基础认证</string>
+              <string name="upstream_host">主机</string>
+              <string name="upstream_port">端口</string>
+              <string name="upstream_user">用户名</string>
+              <string name="upstream_pass">密码</string>
+              <string name="auth_user">认证用户名</string>
+              <string name="auth_pass">认证密码</string>
+              <string name="socks5_address">SOCKS5: %1$s:1080</string>
+              <string name="http_address">HTTP: %1$s:8080</string>
+              <string name="detecting">检测中…</string>
+              <string name="not_available">无</string>
+              <string name="save">保存</string>
+          </resources>
+          """
+
+          # (file, old, new) -- every "old" must exist, otherwise the build fails loudly
+          EDITS = [
+           # layout
+           ("res/layout/activity_main.xml", 'android:text="Status"', 'android:text="状态"'),
+           ("res/layout/activity_main.xml", 'android:text="Connection Log"', 'android:text="连接日志"'),
+           ("res/layout/activity_main.xml", 'android:text="No connections yet"', 'android:text="暂无连接"'),
+           # MainActivity
+           ("java/com/proxyshare/vpn/ui/MainActivity.kt", 'Notification permission denied -- service may not show a notification.', '通知权限被拒绝,服务可能无法显示通知。'),
+           ("java/com/proxyshare/vpn/ui/MainActivity.kt", 'Username required when auth is enabled', '启用认证后必须填写用户名'),
+           ("java/com/proxyshare/vpn/ui/MainActivity.kt", 'Password required when auth is enabled', '启用认证后必须填写密码'),
+           ("java/com/proxyshare/vpn/ui/MainActivity.kt", 'Upstream host required', '必须填写上游主机'),
+           ("java/com/proxyshare/vpn/ui/MainActivity.kt", 'Port must be 1-65535', '端口必须在 1-65535 之间'),
+           ("java/com/proxyshare/vpn/ui/MainActivity.kt", 'binding.tvStatus.text = "Running"', 'binding.tvStatus.text = "运行中"'),
+           ("java/com/proxyshare/vpn/ui/MainActivity.kt", 'binding.btnToggle.text = "Stop Proxy"', 'binding.btnToggle.text = "停止代理"'),
+           ("java/com/proxyshare/vpn/ui/MainActivity.kt", 'binding.tvStatus.text = "Stopped"', 'binding.tvStatus.text = "已停止"'),
+           ("java/com/proxyshare/vpn/ui/MainActivity.kt", 'binding.btnToggle.text = "Start Proxy"', 'binding.btnToggle.text = "启动代理"'),
+           ("java/com/proxyshare/vpn/ui/MainActivity.kt", '"Hotspot IP: $ip"', '"热点 IP: $ip"'),
+           ("java/com/proxyshare/vpn/ui/MainActivity.kt", '"Device IP: $deviceIp (hotspot not detected)"', '"设备 IP: ${deviceIp}(未检测到热点)"'),
+           ("java/com/proxyshare/vpn/ui/MainActivity.kt", '"No network detected"', '"未检测到网络"'),
+           # Service
+           ("java/com/proxyshare/vpn/service/ProxyForegroundService.kt", '"Starting proxy servers..."', '"正在启动代理服务..."'),
+           ("java/com/proxyshare/vpn/service/ProxyForegroundService.kt", 'Starting SOCKS5 server on port 1080...', '正在启动 SOCKS5 服务(端口 1080)...'),
+           ("java/com/proxyshare/vpn/service/ProxyForegroundService.kt", '"SOCKS5 server started."', '"SOCKS5 服务已启动。"'),
+           ("java/com/proxyshare/vpn/service/ProxyForegroundService.kt", 'SOCKS5 server error: ', 'SOCKS5 服务错误: '),
+           ("java/com/proxyshare/vpn/service/ProxyForegroundService.kt", 'Starting HTTP CONNECT server on port 8080...', '正在启动 HTTP CONNECT 服务(端口 8080)...'),
+           ("java/com/proxyshare/vpn/service/ProxyForegroundService.kt", '"HTTP CONNECT server started."', '"HTTP CONNECT 服务已启动。"'),
+           ("java/com/proxyshare/vpn/service/ProxyForegroundService.kt", 'HTTP server error: ', 'HTTP 服务错误: '),
+           ("java/com/proxyshare/vpn/service/ProxyForegroundService.kt", 'Proxy running -- SOCKS5 :1080 | HTTP :8080', '代理运行中 -- SOCKS5 :1080 | HTTP :8080'),
+           ("java/com/proxyshare/vpn/service/ProxyForegroundService.kt", '"Proxy service started."', '"代理服务已启动。"'),
+           ("java/com/proxyshare/vpn/service/ProxyForegroundService.kt", '"SOCKS5 server stopped."', '"SOCKS5 服务已停止。"'),
+           ("java/com/proxyshare/vpn/service/ProxyForegroundService.kt", 'Error stopping SOCKS5: ', '停止 SOCKS5 出错: '),
+           ("java/com/proxyshare/vpn/service/ProxyForegroundService.kt", '"HTTP CONNECT server stopped."', '"HTTP CONNECT 服务已停止。"'),
+           ("java/com/proxyshare/vpn/service/ProxyForegroundService.kt", 'Error stopping HTTP: ', '停止 HTTP 出错: '),
+           ("java/com/proxyshare/vpn/service/ProxyForegroundService.kt", '"Proxy service stopped."', '"代理服务已停止。"'),
+           ("java/com/proxyshare/vpn/service/ProxyForegroundService.kt", '"Proxy Service",', '"代理服务",'),
+           ("java/com/proxyshare/vpn/service/ProxyForegroundService.kt", '"Shows proxy server status"', '"显示代理服务器状态"'),
+           # HTTP CONNECT server logs
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", '"Server already running"', '"服务已在运行"'),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", 'HTTP CONNECT proxy listening on', 'HTTP CONNECT 代理正在监听'),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", 'Accept error: ', '接受连接出错: '),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", 'Server error: ', '服务错误: '),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", '"Server stopped"', '"服务已停止"'),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", '"Stopping server..."', '"正在停止服务..."'),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", '] Empty request"', '] 空请求"'),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", '] Authentication failed"', '] 认证失败"'),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", '] Malformed request line"', '] 请求行格式错误"'),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", '] Timeout: ', '] 超时: '),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", '] I/O error: ', '] 读写错误: '),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", '] Error: ', '] 错误: '),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", '] Failed to connect to ', '] 连接失败: '),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", '] Tunnel established to ', '] 隧道已建立: '),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", '] Invalid URL: ', '] 无效的 URL: '),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", '] Cannot determine target host"', '] 无法确定目标主机"'),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", '] Relay completed"', '] 转发完成"'),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", '] Read timeout after relaying ', '] 读取超时,已转发 '),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", '] Relay finished, ', '] 转发结束,共传输 '),
+           # SOCKS5 server logs
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", 'Server already running on port ', '服务已在运行,端口 '),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", 'SOCKS5 server started on ', 'SOCKS5 服务已启动: '),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '"SOCKS5 server stopped"', '"SOCKS5 服务已停止"'),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '"Stopping SOCKS5 server..."', '"正在停止 SOCKS5 服务..."'),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", 'Server error: ', '服务错误: '),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", 'New connection from ', '新连接来自 '),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '] Method negotiation failed"', '] 认证方式协商失败"'),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '] Authentication failed"', '] 认证失败"'),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '] Timeout: ', '] 超时: '),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '] I/O error: ', '] 读写错误: '),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '] Error: ', '] 错误: '),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '] Connection closed"', '] 连接已关闭"'),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '] Auth failed for user ', '] 用户认证失败: '),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '] Auth succeeded for user ', '] 用户认证成功: '),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '] Connected to ', '] 已连接: '),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", ', relaying data"', ',开始转发数据"'),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '] Connection error: ', '] 连接出错: '),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '] Direct connect to ', '] 直连: '),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '] Connecting via upstream ', '] 通过上游连接 '),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '] Upstream auth succeeded"', '] 上游认证成功"'),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '] Upstream tunnel established to ', '] 上游隧道已建立: '),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '] Read timeout after relaying ', '] 读取超时,已转发 '),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", '] Relay finished, ', '] 转发结束,共传输 '),
+          ]
+
+          # Bytes-suffix words that follow a count; translate separately
+          SUFFIX = [
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", ' bytes"', ' 字节"'),
+           ("java/com/proxyshare/vpn/proxy/HttpConnectServer.kt", ' bytes transferred"', ' 字节"'),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", ' bytes"', ' 字节"'),
+           ("java/com/proxyshare/vpn/proxy/Socks5Server.kt", ' bytes transferred"', ' 字节"'),
+          ]
+
+          (R / "res/values/strings.xml").write_text(STRINGS_XML, encoding="utf-8")
+          print("strings.xml rewritten")
+
+          cache = {}
+          def load(f):
+              if f not in cache:
+                  cache[f] = (R / f).read_text(encoding="utf-8")
+              return cache[f]
+
+          bad = 0
+          for f, old, new in EDITS + SUFFIX:
+              t = load(f)
+              if old not in t:
+                  print("NOT FOUND:", f, "|", old); bad += 1; continue
+              cache[f] = t.replace(old, new)
+
+          for f, t in cache.items():
+              (R / f).write_text(t, encoding="utf-8")
+
+          if bad:
+              print(f"{bad} replacement(s) not found"); sys.exit(1)
+          print("OK: all replacements applied")
+          PYEOF
+
       - name: Build debug APK
         run: |
           chmod +x gradlew
@@ -24,5 +175,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: app-debug
+          name: app-debug-zh
           path: app/build/outputs/apk/debug/app-debug.apk
